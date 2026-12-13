@@ -157,7 +157,20 @@ const ogImageURL = new URL(
               }
             };
 
+            // リンクで飛んだ見出しは、ページ末尾で他の見出しに上書きされないよう
+            // ユーザーが自分でスクロールするまで固定する
+            let lockedId = null;
+            const findHeadingId = (hash) => {
+              const id = decodeURIComponent(hash.slice(1));
+              return headingElements.some((heading) => heading.id === id) ? id : null;
+            };
+
             const syncActiveHeading = () => {
+              if (lockedId) {
+                setActiveLink(lockedId);
+                return;
+              }
+
               let activeId = headingElements[0].id;
               const isAtPageBottom =
                 window.scrollY + window.innerHeight >=
@@ -189,6 +202,24 @@ const ogImageURL = new URL(
               });
             };
 
+            const unlock = () => {
+              lockedId = null;
+            };
+
+            document.addEventListener("click", (event) => {
+              const anchor = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+              const id = anchor ? findHeadingId(anchor.getAttribute("href")) : null;
+              if (id) {
+                lockedId = id;
+                setActiveLink(id);
+              }
+            });
+
+            for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+              window.addEventListener(type, unlock, { passive: true, capture: true });
+            }
+
+            lockedId = findHeadingId(window.location.hash);
             syncActiveHeading();
             document.addEventListener("scroll", onScroll, { passive: true });
             window.addEventListener("resize", syncActiveHeading);
@@ -312,13 +343,14 @@ const ogImageURL = new URL(
   }
 
   .toc-list--progress .toc-link[data-toc-state="read"] {
-    color: #fff;
-    font-weight: 700;
+    color: #c4c4c4;
   }
 
   .toc-list--progress .toc-link[aria-current="location"] {
     color: #fff;
     font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 
   .post-header {
@@ -356,6 +388,7 @@ const ogImageURL = new URL(
     margin-top: 2rem;
   }
 
+  .post-body :global(h1),
   .post-body :global(h2),
   .post-body :global(h3),
   .post-body :global(h4) {
