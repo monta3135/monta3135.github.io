@@ -1,7 +1,10 @@
 ---
-import kmcLogo from "../assets/KMClogo_mini.png";
-import juiceBanner from "../assets/juice-banner.svg";
-import youtubeBanner from "../assets/youtube-banner.svg";
+import juiceBanner from "../assets/juice-banner.gif";
+import juiceBannerStill from "../assets/juice-banner.png";
+import kmcBanner from "../assets/kmc-banner.gif";
+import kmcBannerStill from "../assets/kmc-banner.png";
+import youtubeBanner from "../assets/youtube-banner.gif";
+import youtubeBannerStill from "../assets/youtube-banner.png";
 
 interface Props {
   href: string;
@@ -10,79 +13,41 @@ interface Props {
 }
 
 const { href, variant, ariaLabel } = Astro.props;
+
+// 88x31 ボタンは scripts/badges.mjs で生成したアニメ GIF。動きを減らす設定では静止 PNG にする
+const banners = {
+  kmc: { animated: kmcBanner, still: kmcBannerStill },
+  youtube: { animated: youtubeBanner, still: youtubeBannerStill },
+  juice: { animated: juiceBanner, still: juiceBannerStill },
+};
+const banner = banners[variant];
 ---
 
-<a
-  class:list={["web-badge", `web-badge--${variant}`]}
-  href={href}
-  aria-label={ariaLabel}
->
-  {
-    variant === "kmc" ? (
-      <img
-        class="kmc-logo"
-        src={kmcLogo.src}
-        alt=""
-        width="120"
-        height="77"
-        aria-hidden="true"
-        decoding="async"
-      />
-    ) : variant === "youtube" ? (
-      <img
-        class="web-badge-image"
-        src={youtubeBanner.src}
-        alt=""
-        width="88"
-        height="31"
-        aria-hidden="true"
-        decoding="async"
-      />
-    ) : (
-      <img
-        class="web-badge-image"
-        src={juiceBanner.src}
-        alt=""
-        width="88"
-        height="31"
-        aria-hidden="true"
-        decoding="async"
-      />
-    )
-  }
+<a class="web-badge" href={href} aria-label={ariaLabel}>
+  <picture>
+    <source srcset={banner.still.src} media="(prefers-reduced-motion: reduce)" />
+    <img
+      class="web-badge-image"
+      src={banner.animated.src}
+      alt=""
+      width="88"
+      height="31"
+      aria-hidden="true"
+      decoding="async"
+    />
+  </picture>
 </a>
 
 <style>
   .web-badge {
-    display: inline-flex;
-    position: relative;
-    width: var(--web-badge-width);
-    min-width: var(--web-badge-width);
-    height: var(--web-badge-height);
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 1px solid var(--badge-border);
-    border-radius: 0;
-    background-color: var(--badge-bg);
-    box-shadow:
-      inset 1px 1px 0 var(--badge-light),
-      inset -1px -1px 0 var(--badge-dark);
-    color: var(--badge-text);
-    font-family: var(--font-mono);
-    line-height: 1;
-    text-decoration: none;
-    transition:
-      background-color var(--transition),
-      border-color var(--transition),
-      color var(--transition);
+    display: block;
+    width: 88px;
+    height: 31px;
+    transition: filter var(--transition);
   }
 
   .web-badge:hover {
-    border-color: var(--badge-hover-border);
-    background-color: var(--badge-hover-bg);
-    color: var(--badge-hover-text);
+    filter: brightness(1.08) saturate(1.08);
   }
 
   .web-badge:active {
@@ -94,56 +59,19 @@ const { href, variant, ariaLabel } = Astro.props;
     outline-offset: 3px;
   }
 
-  .kmc-logo {
+  .web-badge picture {
     display: block;
-    width: auto;
-    height: 86%;
-    max-width: 94%;
-    object-fit: contain;
-  }
-
-  .web-badge--kmc {
-    --badge-bg: #fff;
-    --badge-border: #151813;
-    --badge-dark: #87917c;
-    --badge-hover-bg: #f0f5ec;
-    --badge-hover-border: #30392a;
-    --badge-hover-text: #151813;
-    --badge-light: #fff;
-    --badge-text: #151813;
-  }
-
-  .web-badge--youtube,
-  .web-badge--juice {
-    width: 88px;
-    min-width: 88px;
-    height: 31px;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    transition: filter var(--transition);
   }
 
   .web-badge-image {
     display: block;
     width: 88px;
     height: 31px;
-    image-rendering: crisp-edges;
-  }
-
-  .web-badge--youtube:hover,
-  .web-badge--juice:hover {
-    background: transparent;
-    filter: brightness(1.08) saturate(1.08);
+    image-rendering: pixelated;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .web-badge {
-      transition: none;
-    }
-
-    .web-badge--youtube,
-    .web-badge--juice {
       transition: none;
     }
   }

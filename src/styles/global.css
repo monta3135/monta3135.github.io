@@ -43,17 +43,13 @@
   --spacing-3xl: 4rem;
   --spacing-4xl: 7rem;
 
-  /* Classic web buttons */
-  --web-badge-width: 6.5rem;
-  --web-badge-height: 2.3125rem;
-
   /* Layout */
   --content-width: 720px;
   --header-height: 3.5rem;
 
   /* Light mode colors */
-  --bg: #fafaf9;
-  --bg-secondary: #f5f5f4;
+  --bg: #ffffff;
+  --bg-secondary: #f5f9fb;
   --text: #1c1917;
   --text-muted: #78716c;
   --accent: #305CA9;
