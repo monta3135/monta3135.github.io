@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import Budoux from "./Budoux.astro";
 import FormattedDate from "./FormattedDate.astro";
 
 interface Props {
@@ -7,126 +8,113 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, categories } = post.data;
+const { title, pubDate, updatedDate } = post.data;
 const baseUrl = import.meta.env.BASE_URL;
 const href = `${baseUrl.replace(/\/$/, "")}/posts/${post.id}`;
 ---
 
-<article class="post-card">
-  <div class="post-card-inner">
-    <div class="post-card-meta">
+<a class="post-card" href={href}>
+  <div class="post-card-body">
+    <h2 class="post-card-title" data-budoux><Budoux text={title} /></h2>
+    <p class="post-card-meta">
       <FormattedDate date={pubDate} />
       {updatedDate && <span class="post-card-updated">更新</span>}
-    </div>
-    <h2 class="post-card-title">
-      <a href={href} class="post-card-link-title" aria-label={title}>{title}</a>
-    </h2>
-    <p class="post-card-desc">{description}</p>
-    {
-      categories.length > 0 && (
-        <div class="post-card-tags">
-          {categories.map((cat) => (
-            <a href={`${baseUrl.endsWith('/') ? baseUrl : baseUrl + '/'}categories/${cat}`} class="tag post-card-tag">{cat}</a>
-          ))}
-        </div>
-      )
-    }
+    </p>
   </div>
-</article>
+  <svg class="post-card-arrow" viewBox="0 0 24 24" aria-hidden="true">
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+    <polyline points="12 5 19 12 12 19"></polyline>
+  </svg>
+</a>
 
 <style>
   .post-card {
-    position: relative;
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    transition: border-color var(--transition), transform var(--transition),
-      box-shadow var(--transition);
+    --post-card-ease: 0.3s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    min-height: 80px;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--post-card-ease),
+      background-color var(--post-card-ease), color var(--post-card-ease);
   }
 
   .post-card:hover {
     border-color: #780099;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px color-mix(in srgb, #780099 25%, transparent);
-  }
-
-  .post-card-inner {
-    padding: var(--spacing-lg);
-  }
-
-  .post-card-link-title {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .post-card-link-title::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-
-  .post-card-meta {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    margin-bottom: var(--spacing-sm);
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-  }
-
-  .post-card-title {
-    font-size: var(--text-lg);
-    font-weight: 700;
-    line-height: 1.3;
-    margin-bottom: var(--spacing-sm);
-    color: var(--text);
-    transition: color var(--transition);
-  }
-
-  .post-card:hover .post-card-title {
+    background: color-mix(in srgb, #780099 4%, var(--bg));
     color: #780099;
   }
 
-  .post-card-desc {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: 1.6;
-    margin-bottom: var(--spacing-sm);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .post-card:focus-visible {
+    outline: 2px solid #780099;
+    outline-offset: 2px;
   }
 
-  .post-card-tags {
+  .post-card-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .post-card-title {
+    margin: 0 0 0.35rem;
+    font-size: var(--text-base);
+    line-height: 1.45;
+    color: inherit;
+  }
+
+  .post-card-meta {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: var(--spacing-sm);
-  }
-
-  .post-card-tag {
-    position: relative;
-    z-index: 2;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
   }
 
   .post-card-updated {
-    background-color: var(--accent);
-    color: #fff;
-    font-size: var(--text-xs);
-    padding: 0.1em 0.4em;
-    border-radius: var(--spacing-xs);
+    padding: 0 0.35em;
+    border: 1px solid currentColor;
+  }
+
+  /* 矢印は普段は「>」だけで、ホバーすると軸が伸びて「→」になる */
+  .post-card-arrow {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .post-card-arrow line {
+    transform: scaleX(0);
+    transform-origin: 12px 12px;
+    transition: transform var(--post-card-ease);
+  }
+
+  .post-card-arrow polyline {
+    transform: translateX(-4px);
+    transition: transform var(--post-card-ease);
+  }
+
+  .post-card:hover .post-card-arrow line {
+    transform: scaleX(1);
+  }
+
+  .post-card:hover .post-card-arrow polyline {
+    transform: translateX(0);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .post-card {
+    .post-card,
+    .post-card-arrow line,
+    .post-card-arrow polyline {
       transition: none;
     }
   }
