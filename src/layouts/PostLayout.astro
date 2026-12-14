@@ -228,9 +228,82 @@ const ogImageURL = new URL(
       </script>
     )
   }
+
+  <script is:inline>
+    // 脚注の番号にマウスを乗せると、脚注の中身をその場に出す
+    {
+      const refs = document.querySelectorAll("a[data-footnote-ref]");
+      if (refs.length > 0) {
+        const popup = document.createElement("div");
+        popup.className = "footnote-popup";
+        popup.hidden = true;
+        document.body.append(popup);
+        let hideTimer = 0;
+
+        const hide = () => {
+          popup.hidden = true;
+        };
+        // 番号から脚注の上へマウスを移す間は消さない
+        const scheduleHide = () => {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(hide, 150);
+        };
+
+        const show = (ref) => {
+          const note = document.getElementById(decodeURIComponent(ref.hash.slice(1)));
+          if (!note) return;
+          clearTimeout(hideTimer);
+          popup.replaceChildren(...note.cloneNode(true).childNodes);
+          for (const backref of popup.querySelectorAll("[data-footnote-backref]")) {
+            backref.remove();
+          }
+          popup.hidden = false;
+
+          const margin = 8;
+          const rect = ref.getBoundingClientRect();
+          const left = Math.min(
+            Math.max(margin, rect.left + rect.width / 2 - popup.offsetWidth / 2),
+            window.innerWidth - popup.offsetWidth - margin,
+          );
+          const above = rect.top - popup.offsetHeight - margin;
+          popup.style.left = `${left}px`;
+          popup.style.top = `${above >= margin ? above : rect.bottom + margin}px`;
+        };
+
+        for (const ref of refs) {
+          ref.addEventListener("pointerenter", (event) => {
+            if (event.pointerType === "mouse") show(ref);
+          });
+          ref.addEventListener("pointerleave", scheduleHide);
+        }
+        popup.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+        popup.addEventListener("pointerleave", scheduleHide);
+        window.addEventListener("scroll", hide, { passive: true });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") hide();
+        });
+      }
+    }
+  </script>
 </BaseLayout>
 
 <style>
+  :global(.footnote-popup) {
+    position: fixed;
+    z-index: 50;
+    max-width: min(28rem, calc(100vw - 16px));
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+
+  :global(.footnote-popup p) {
+    margin: 0;
+  }
+
   :global(main.container) {
     max-width: min(1400px, 100%);
   }
