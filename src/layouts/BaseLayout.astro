@@ -12,6 +12,7 @@ interface Props {
   ogImageAlt?: string;
   ogImageWidth?: number;
   ogImageHeight?: number;
+  markdownUrl?: string;
 }
 
 const baseWithSlash = import.meta.env.BASE_URL.endsWith("/")
@@ -26,6 +27,7 @@ const {
   ogImageAlt = "monta's blog",
   ogImageWidth = 1200,
   ogImageHeight = 630,
+  markdownUrl,
 } = Astro.props;
 
 const siteTitle = "monta's blog";
@@ -84,8 +86,35 @@ const normalizedOgImage = new URL(ogImage, Astro.site).toString();
       href={new URL("rss.xml", Astro.site)}
     />
 
+    <!-- 記事の Markdown 版 -->
+    {
+      markdownUrl && (
+        <link rel="alternate" type="text/markdown" href={markdownUrl} />
+      )
+    }
+
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href={`${baseWithSlash}favicon.jpg`} />
+
+    <!-- Google Analytics（本番ビルドのみ） -->
+    {
+      import.meta.env.PROD && (
+        <>
+          <script
+            is:inline
+            async
+            src="https://www.googletagmanager.com/gtm.js?id=GTM-T8B5HLL7"
+          />
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <Header />
