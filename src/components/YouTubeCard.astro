@@ -26,8 +26,13 @@ try {
 const label = title ?? video?.title ?? url;
 ---
 
-<a class="youtube-card" href={url}>
-  <span class="youtube-card-thumb">
+<div class="youtube-card">
+  <a
+    class="youtube-card-thumb"
+    href={url}
+    data-youtube-id={id}
+    aria-label={`${label} を再生`}
+  >
     <img
       src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
       alt=""
@@ -42,12 +47,34 @@ const label = title ?? video?.title ?? url;
         fill="#ff0033"></path>
       <path d="M45 24 27 14v20z" fill="#fff"></path>
     </svg>
-  </span>
-  <span class="youtube-card-meta">
+  </a>
+  <a class="youtube-card-meta" href={url}>
     <span class="youtube-card-title">{label}</span>
     {video && <span class="youtube-card-author">{video.author} · YouTube</span>}
-  </span>
-</a>
+  </a>
+</div>
+
+<script>
+  // サムネイルを押したらその場で iframe に差し替える。JS が無ければ YouTube へのリンクのまま
+  for (const thumb of document.querySelectorAll<HTMLAnchorElement>(
+    "a[data-youtube-id]",
+  )) {
+    thumb.addEventListener("click", (event) => {
+      event.preventDefault();
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${thumb.dataset.youtubeId}?autoplay=1`;
+      iframe.title = thumb.getAttribute("aria-label") ?? "YouTube";
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      const player = document.createElement("span");
+      player.className = "youtube-card-thumb";
+      player.append(iframe);
+      thumb.replaceWith(player);
+      iframe.focus();
+    });
+  }
+</script>
 
 <style>
   .youtube-card {
@@ -61,11 +88,24 @@ const label = title ?? video?.title ?? url;
     background: var(--bg);
   }
 
-  .youtube-card-thumb {
+  .youtube-card a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* 再生時に JS で作る要素にはスコープ属性が付かないので global にする */
+  .youtube-card :global(.youtube-card-thumb) {
     position: relative;
     display: block;
     aspect-ratio: 16 / 9;
     background: #000;
+  }
+
+  .youtube-card :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
   .youtube-card-thumb img {
@@ -112,7 +152,7 @@ const label = title ?? video?.title ?? url;
     color: var(--accent);
   }
 
-  .youtube-card:focus-visible {
+  .youtube-card a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
