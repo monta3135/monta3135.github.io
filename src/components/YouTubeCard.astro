@@ -1,0 +1,119 @@
+---
+interface Props {
+  id: string;
+  title?: string;
+}
+
+const { id, title } = Astro.props;
+const url = `https://www.youtube.com/watch?v=${id}`;
+
+// タイトルとチャンネル名はビルド時に oEmbed から取る。取れなければ props か URL だけで出す
+let video: { title: string; author: string } | undefined;
+try {
+  const response = await fetch(
+    `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`,
+  );
+  if (response.ok) {
+    const data = (await response.json()) as {
+      title: string;
+      author_name: string;
+    };
+    video = { title: data.title, author: data.author_name };
+  }
+} catch {
+  // オフラインでのビルドでも止めない
+}
+const label = title ?? video?.title ?? url;
+---
+
+<a class="youtube-card" href={url}>
+  <span class="youtube-card-thumb">
+    <img
+      src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
+      alt=""
+      width="1280"
+      height="720"
+      loading="lazy"
+      decoding="async"
+    />
+    <svg class="youtube-card-play" viewBox="0 0 68 48" aria-hidden="true">
+      <path
+        d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z"
+        fill="#ff0033"></path>
+      <path d="M45 24 27 14v20z" fill="#fff"></path>
+    </svg>
+  </span>
+  <span class="youtube-card-meta">
+    <span class="youtube-card-title">{label}</span>
+    {video && <span class="youtube-card-author">{video.author} · YouTube</span>}
+  </span>
+</a>
+
+<style>
+  .youtube-card {
+    display: block;
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--bg);
+  }
+
+  .youtube-card-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .youtube-card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+  }
+
+  .youtube-card-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 68px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    opacity: 0.9;
+    transition: opacity 0.15s;
+  }
+
+  .youtube-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .youtube-card-title {
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .youtube-card-author {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .youtube-card:hover .youtube-card-play {
+    opacity: 1;
+  }
+
+  .youtube-card:hover .youtube-card-title {
+    color: var(--accent);
+  }
+
+  .youtube-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
